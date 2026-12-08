@@ -1,0 +1,50 @@
+name: 数据纠错
+description: 会议日期、名称、原文或出处有误？用这个模板
+title: "[数据] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢纠错。为了让核对更快，请尽量附上**官方页面链接**。
+  - type: input
+    id: meeting
+    attributes:
+      label: 哪场会议
+      description: 会议名称或会议 ID（页面 URL 里的那串英文）
+      placeholder: 中国共产党福建省第十二次代表大会 / fj-12th-party-congress-2026
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 日期 / 会期错误
+        - 会议名称或简称错误
+        - 原文缺漏或被截断
+        - 摘要 / 要点与原文不符
+        - 出处链接失效
+        - 拆解内容与原文不符
+        - 群体解读有明显事实错误
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 具体说明
+      description: 现在写的是什么、应该是什​么
+      placeholder: |
+        现在：2026-11-26 — 2026-11-29
+        应为：2026-11-26 — 2026-11-28（闭幕通稿写的是 28 日）
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 官方链接
+      description: 能证明你说法的那条官方页面
+      placeholder: https://www.fujian.gov.cn/...
+    validations:
+      required: true

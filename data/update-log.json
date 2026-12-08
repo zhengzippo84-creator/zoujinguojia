@@ -1,0 +1,89 @@
+{
+  "runs": [
+    {
+      "at": "2026-12-07T08:12:04.878Z",
+      "trigger": "auto",
+      "ok": true,
+      "found": 0,
+      "meetings": 59,
+      "fullText": 58,
+      "analyses": 37,
+      "pending": 0,
+      "links": {
+        "checked": 106,
+        "ok": 106,
+        "total": 106,
+        "checkedAt": "2026-12-07",
+        "dead": 0
+      }
+    },
+    {
+      "at": "2026-12-07T00:00:20.448Z",
+      "found": 5,
+      "imported": 5,
+      "meetings": 59,
+      "fullText": 58,
+      "analyses": 37,
+      "pending": 0,
+      "links": {
+        "checked": 106,
+        "ok": 106,
+        "total": 106,
+        "checkedAt": "2026-12-07",
+        "dead": 0
+      },
+      "ok": true,
+      "note": "新增 5 场国务院常务会议（9/11、9/28、10/16、11/6、11/27）均已据官方通稿补写 summary、keyPoints 与群体解读，无遗留待补录；11/6 一场通稿日期与发现日相差一天，startDate 按通稿记为 2026-11-06。"
+    },
+    {
+      "at": "2026-12-05T17:26:17.799Z",
+      "trigger": "manual",
+      "ok": true,
+      "found": 0,
+      "meetings": 54,
+      "fullText": 53,
+      "analyses": 37,
+      "pending": 5,
+      "links": {
+        "checked": 99,
+        "ok": 99,
+        "total": 99,
+        "checkedAt": "2026-12-06",
+        "dead": 0
+      }
+    },
+    {
+      "at": "2026-12-05T17:02:49.795Z",
+      "trigger": "manual",
+      "ok": true,
+      "found": 0,
+      "meetings": 49,
+      "fullText": 48,
+      "analyses": 37,
+      "pending": 5,
+      "links": {
+        "checked": 94,
+        "ok": 93,
+        "total": 94,
+        "checkedAt": "2026-12-06",
+        "dead": 1
+      }
+    },
+    {
+      "at": "2026-12-05T16:05:44.354Z",
+      "found": 11,
+      "imported": 0,
+      "meetings": 42,
+      "fullText": 41,
+      "analyses": 35,
+      "pending": 0,
+      "links": {
+        "checked": 81,
+        "ok": 81,
+        "total": 81,
+        "checkedAt": "2026-12-06",
+        "dead": 0
+      }
+    }
+  ]
+}

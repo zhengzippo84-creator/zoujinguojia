@@ -1,0 +1,58 @@
+name: 每日更新数据
+
+on:
+  schedule:
+    # 每天 00:00 UTC = 08:00 Asia/Shanghai
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "单次最多导入几条新会议"
+        required: false
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 发现新会议 → 抓原文 → 核验链接 → 打包
+        run: node tools/auto-update.mjs --limit "${{ github.event.inputs.limit || '5' }}"
+
+      - name: 提交变更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "本次没有数据变更"
+          else
+            git commit -m "chore(data): 自动更新 $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: 汇总
+        run: |
+          node -e "
+          const fs=require('fs');
+          const raw=fs.readFileSync('data/bundle.js','utf8');
+          const db=JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf(';')));
+          const c=db.meta.counts, v=db.meta.verify||{};
+          console.log('会议', c.total, '| 原文', c.fullText, '| 拆解', c.analyses, '| 群体解读', c.audiences);
+          console.log('链接核验', (v.ok||0)+'/'+(v.checked||0));
+          " >> $GITHUB_STEP_SUMMARY

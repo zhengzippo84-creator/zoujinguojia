@@ -1,0 +1,37 @@
+{
+  "name": "zoujin-guojia",
+  "version": "1.0.0",
+  "description": "走近国家 · 党和国家重要会议观察：官方原文、网络拆解与出处、对不同群体的意义，纯静态、可离线、可自动更新",
+  "keywords": [
+    "china",
+    "policy",
+    "meetings",
+    "data-journalism",
+    "static-site",
+    "feishu",
+    "bitable"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "update": "node tools/auto-update.mjs",
+    "discover": "node tools/discover.mjs",
+    "serve": "node tools/serve.mjs --open",
+    "check": "node tools/check-links.mjs",
+    "audit": "node tools/verify-text.mjs",
+    "test": "node tools/test-render.mjs",
+    "package": "node tools/package.mjs",
+    "feishu": "node tools/feishu.mjs --csv"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-name>/zoujin-guojia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/<your-name>/zoujin-guojia/issues"
+  }
+}

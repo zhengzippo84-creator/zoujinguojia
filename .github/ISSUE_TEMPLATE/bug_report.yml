@@ -1,0 +1,47 @@
+name: 问题反馈
+description: 界面、功能、打包或更新流程有问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前先看一眼 [README](README.md) 与 [CONTRIBUTING](CONTRIBUTING.md)，有些问题在那里已经写了。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望的行为 vs 实际的行为
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 双击 index.html
+        2. 点 2026 年 11 月
+        3. 点「省第十二次党代会」
+        4. 切到「拆解与提炼」→ 空白
+  - type: dropdown
+    id: env
+    attributes:
+      label: 打开方式
+      options:
+        - 双击 index.html（file://）
+        - 本地服务 http://127.0.0.1:7788/
+        - GitHub Pages
+        - 便携版 / 单文件版
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与系统
+      placeholder: Edge 131 / Windows 11
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图或报错
+      description: 控制台报错（F12 → Console）最有帮助
