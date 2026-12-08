@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="走近国家">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d1453b"/>
+      <stop offset="1" stop-color="#8f1d18"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path fill="#ffffff" fill-rule="evenodd"
+        d="M140,422 L140,206 A116,116 0 0 1 372,206 L372,422 Z
+           M180,422 L180,206 A76,76 0 0 1 332,206 L332,422 Z"/>
+  <rect x="208" y="206" width="96" height="34" rx="10" fill="#ffffff" opacity=".92"/>
+  <rect x="192" y="256" width="128" height="34" rx="10" fill="#ffffff" opacity=".92"/>
+  <rect x="176" y="306" width="160" height="34" rx="10" fill="#ffffff" opacity=".92"/>
+</svg>
