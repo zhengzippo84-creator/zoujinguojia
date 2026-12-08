@@ -1,0 +1,21 @@
+# GitLab CI：每次推送自动发布网页到 GitLab Pages
+# 说明：走近国家的数据每次都随仓库提交，这里只需要把它复制到 public/ 供 Pages 发布。
+# 每日自动更新（定时抓取并提交）见 使用指南.md 第 5 节，需要在 GitLab 里建计划任务 + 访问令牌。
+
+image: node:20
+
+pages:
+  stage: deploy
+  script:
+    - cd 走近国家
+    - node tools/build.mjs
+    - cd ..
+    - mkdir -p public/data
+    - cp 走近国家/index.html public/
+    - cp -r 走近国家/assets public/
+    - cp 走近国家/data/bundle.js public/data/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
