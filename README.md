@@ -1,3 +1,5 @@
+﻿<p align="center"><img src="assets/icons/icon-seal-192.png" width="96" alt="走近国家"></p>
+
 # 走近国家
 
 > 党和国家重要会议的时间轴：**官方原文 + 网络拆解与出处 + 对不同群体的意义**。

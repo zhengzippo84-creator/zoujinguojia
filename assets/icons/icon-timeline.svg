@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="走近国家">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d1453b"/>
+      <stop offset="1" stop-color="#8f1d18"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <rect x="145" y="118" width="10" height="276" rx="5" fill="#ffffff" opacity=".35"/>
+  <g fill="#ffffff">
+    <circle cx="150" cy="160" r="24" opacity="1"/>
+    <rect x="208" y="138" width="210" height="44" rx="22" opacity="1"/>
+    <circle cx="150" cy="256" r="24" opacity=".86"/>
+    <rect x="208" y="234" width="168" height="44" rx="22" opacity=".86"/>
+    <circle cx="150" cy="352" r="24" opacity=".7"/>
+    <rect x="208" y="330" width="126" height="44" rx="22" opacity=".7"/>
+  </g>
+</svg>
