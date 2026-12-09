@@ -1,19 +1,39 @@
 {
   "runs": [
     {
-      "at": "2026-12-09T10:12:22.830Z",
+      "at": "2026-12-09T02:17:02.769Z",
       "found": 0,
       "imported": 0,
-      "meetings": 61,
-      "fullText": 60,
+      "meetings": 63,
+      "fullText": 62,
       "analyses": 37,
       "pending": 0,
       "links": {
-        "checked": 108,
-        "ok": 91,
-        "total": 108,
+        "checked": 110,
+        "ok": 110,
+        "total": 110,
         "checkedAt": "2026-12-09",
-        "dead": 17
+        "dead": 0
+      },
+      "ok": true,
+      "trigger": "auto",
+      "note": "今日无新增会议：37 条原始候选经逐条确认均已在库或日期不符。昨日导入的 2 条待补录草案（2025-11-14、2026-02-24 国务院常务会议）已据官方通稿全文补写 summary / keyPoints / 群体解读，id 统一改为 state-council-executive-meeting-YYYYMMDD。fj-digital-china-summit-9th-2026 的 fullTextUrl 为新华社 121 字简讯，低于正文阈值，原文未入库，仅保留摘要与要点。"
+    },
+    {
+      "at": "2026-12-08T14:44:07.320Z",
+      "trigger": "auto",
+      "ok": true,
+      "found": 0,
+      "meetings": 63,
+      "fullText": 62,
+      "analyses": 37,
+      "pending": 2,
+      "links": {
+        "checked": 110,
+        "ok": 109,
+        "total": 110,
+        "checkedAt": "2026-12-08",
+        "dead": 1
       }
     },
     {
