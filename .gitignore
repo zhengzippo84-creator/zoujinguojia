@@ -1,4 +1,4 @@
-# 构建产物（CI 会重新生成，不需要进仓库）
+﻿# 构建产物（CI 会重新生成，不需要进仓库）
 dist/
 飞书导入/
 _site/
@@ -12,6 +12,7 @@ data/update-progress.json
 
 # 凭据：绝对不要提交
 data/feishu.json
+data/user-data.json
 .env
 .env.*
 

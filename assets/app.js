@@ -985,8 +985,64 @@
     return blankUser();
   })();
 
+  /* 本地存储是否可用（file:// 或隐私模式可能被禁用，禁用就提示用户） */
+  let storageBroken = false;
+  try {
+    localStorage.setItem("mw.probe", "1");
+    localStorage.removeItem("mw.probe");
+  } catch (e) { storageBroken = true; }
+
+  let saveTimer = null;
+  const canUseServer = () => location.protocol !== "file:";
+
   function saveUser() {
-    try { localStorage.setItem(USER_KEY, JSON.stringify(USER)); } catch (e) { /* 空间不足等 */ }
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(USER));
+      storageBroken = false;
+    } catch (e) { storageBroken = true; }
+    // 同时写一份到本地服务的 data/user-data.json：换浏览器、换打开方式（file:// / 127.0.0.1 / Pages）都不丢
+    if (canUseServer()) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        fetch("api/user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(USER)
+        }).catch(() => {});
+      }, 350);
+    }
+  }
+
+  /* 把服务端那份合并进来：集合按 id、收藏按 meetingId、标注按 id 取并集 */
+  function mergeUser(remote) {
+    if (!remote || !Array.isArray(remote.collections)) return false;
+    let changed = false;
+    (remote.collections || []).forEach((rc) => {
+      if (rc && rc.id && !USER.collections.some((c) => c.id === rc.id)) { USER.collections.push(rc); changed = true; }
+    });
+    (remote.meetings || []).forEach((rm) => {
+      if (!rm || !rm.meetingId) return;
+      const i = USER.meetings.findIndex((x) => x.meetingId === rm.meetingId);
+      if (i < 0) { USER.meetings.push(rm); changed = true; }
+      else if (new Date(rm.createdAt || 0) > new Date(USER.meetings[i].createdAt || 0)) { USER.meetings[i] = rm; changed = true; }
+    });
+    (remote.marks || []).forEach((rk) => {
+      if (!rk || !rk.id) return;
+      const i = USER.marks.findIndex((x) => x.id === rk.id);
+      if (i < 0) { USER.marks.push(rk); changed = true; }
+      else if (new Date(rk.createdAt || 0) > new Date(USER.marks[i].createdAt || 0)) { USER.marks[i] = rk; changed = true; }
+    });
+    return changed;
+  }
+
+  async function syncUserFromServer() {
+    if (!canUseServer()) return;
+    try {
+      const r = await fetch("api/user", { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      if (mergeUser(data)) { saveUser(); paint(); }
+    } catch (e) { /* 服务不可用就只用 localStorage */ }
   }
 
   const uid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1523,4 +1579,20 @@
     const btn = $("#btn-update");
     if (btn) btn.title = upd.server ? "更新数据（本地服务已连接）" : "更新数据（查看如何一键更新）";
   });
+
+  // 从本地服务同步收藏与标注（http 打开时）
+  syncUserFromServer();
+
+  // 本地存储被禁用时提示一次（否则标注只存在于当前页面）
+  if (storageBroken) {
+    setTimeout(() => {
+      const tip = document.createElement("div");
+      tip.className = "notice warn";
+      tip.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99;max-width:520px;box-shadow:var(--shadow)";
+      tip.innerHTML = "<span>⚠</span><div><b>浏览器禁用了本地存储，收藏和标注无法保存。</b>" +
+        "请改用本地服务打开（双击 <code>启动并更新.cmd</code>），或换一个浏览器。</div>";
+      document.body.appendChild(tip);
+      setTimeout(() => tip.remove(), 12000);
+    }, 800);
+  }
 })();

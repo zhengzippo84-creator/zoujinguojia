@@ -164,9 +164,68 @@ async function serveStatic(req, res, pathname) {
   }
 }
 
+/* ── 用户数据（收藏 / 标注）：存到 data/user-data.json，跨浏览器、跨来源都能带走 ── */
+const USER_FILE = path.join(DATA, "user-data.json");
+
+async function readUserFile() {
+  const u = await readJSON(USER_FILE, null);
+  return (u && typeof u === "object") ? u : { collections: [], meetings: [], marks: [] };
+}
+
+async function writeUserFile(obj) {
+  await fs.mkdir(DATA, { recursive: true });
+  await fs.writeFile(USER_FILE, JSON.stringify(obj, null, 2), "utf8");
+}
+
+function readBody(req, limit = 8 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) { reject(new Error("请求体过大")); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+function openUrl(url) {
+  const cmd = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]]
+    : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
+  try { spawn(cmd[0], cmd[1], { stdio: "ignore", detached: true }).unref(); } catch { /* 忽略 */ }
+}
+
+async function isOurInstance(port) {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1200);
+    const r = await fetch(`http://127.0.0.1:${port}/api/ping`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j && j.app === "走近国家";
+  } catch { return false; }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   const p = url.pathname;
+
+  if (p === "/api/user") {
+    if (req.method === "GET") return json(res, 200, await readUserFile());
+    if (req.method === "POST") {
+      try {
+        const body = JSON.parse(await readBody(req));
+        await writeUserFile(body);
+        return json(res, 200, { ok: true });
+      } catch (e) {
+        return json(res, 400, { ok: false, error: String((e && e.message) || e) });
+      }
+    }
+    return json(res, 405, { ok: false, error: "请用 GET 或 POST" });
+  }
 
   if (p === "/api/status") return json(res, 200, await statusPayload());
   if (p === "/api/progress") {
@@ -184,8 +243,14 @@ const server = http.createServer(async (req, res) => {
 });
 
 function listen(port, attempt = 0) {
-  server.once("error", (e) => {
+  server.once("error", async (e) => {
     if (e.code === "EADDRINUSE" && attempt < 10) {
+      // 已经有一个「走近国家」在跑：直接打开它，别再换端口（换端口会变成另一个 origin，标注就对不上了）
+      if (await isOurInstance(port)) {
+        console.log(`已有实例在 http://127.0.0.1:${port}/ 运行，直接打开浏览器。`);
+        if (OPEN) openUrl(`http://127.0.0.1:${port}/`);
+        process.exit(0);
+      }
       console.log(`端口 ${port} 被占用，尝试 ${port + 1} …`);
       listen(port + 1, attempt + 1);
     } else {
@@ -201,11 +266,7 @@ function listen(port, attempt = 0) {
     if (AUTO) console.log("  已开启自动更新：启动时检查一次，之后每 6 小时一次。");
     console.log("─".repeat(52));
 
-    if (OPEN) {
-      const cmd = process.platform === "win32" ? ["cmd", ["/c", "start", "", addr]]
-        : process.platform === "darwin" ? ["open", [addr]] : ["xdg-open", [addr]];
-      spawn(cmd[0], cmd[1], { stdio: "ignore", detached: true }).unref();
-    }
+    if (OPEN) openUrl(addr);
 
     if (AUTO) {
       const log = (await readJSON(path.join(DATA, "update-log.json"), { runs: [] })) || { runs: [] };
