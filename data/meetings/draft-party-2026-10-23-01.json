@@ -1,0 +1,27 @@
+{
+  "id": "party-2026-10-23-01",
+  "category": "party",
+  "level": "national",
+  "title": "中共中央政治局召开会议 审议《关于二十届中央第七轮巡视情况的综合报告》 中共中央总书记习近平主持会议",
+  "shortTitle": "政治局召开会议 审议《关于二十届中央第七",
+  "organ": "中共中央",
+  "startDate": "2026-10-23",
+  "endDate": "2026-10-23",
+  "location": "北京",
+  "docType": "会议通稿",
+  "tags": [],
+  "summary": "【待补写】用 120-200 字客观概括本次会议做了什么（只陈述事实，不含评论）。",
+  "keyPoints": [],
+  "fullTextUrl": "https://www.gov.cn/yaowen/liebiao/202610/content_7084091.htm",
+  "fullTextStatus": "verbatim",
+  "sources": [
+    {
+      "title": "中共中央政治局召开会议 审议《关于二十届中央第七轮巡视情况的综合报告》 中共中央总书记习近平主持会议",
+      "publisher": "gov.cn",
+      "url": "https://www.gov.cn/yaowen/liebiao/202610/content_7084091.htm",
+      "publishedAt": "2026-10-23",
+      "type": "official"
+    }
+  ],
+  "notes": "由 discover.mjs 于 2026-12-10 自动发现（来源：中国政府网·中央政治局会议），待人工补写 summary / keyPoints / 群体解读。"
+}
