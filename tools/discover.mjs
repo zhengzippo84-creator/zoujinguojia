@@ -11,8 +11,10 @@ const IMPORT = process.argv.includes("--import");
 const LIMIT = (() => { const i = process.argv.indexOf("--limit"); return i > 0 ? +process.argv[i + 1] : 12; })();
 const MIN_DATE = "2025-01-01";
 
-/* 会议类标题 */
-const MEETING_TITLE = /(全会|政治局会议|中央经济工作会议|中央农村工作会议|中央城市工作会议|中央纪委|国务院常务会议|国务院全体会议|国务院廉政工作会议|人民代表大会|政协.*会议|省委常委会会议|省委全会|省政府常务会议|省委经济工作会议|省委农村工作会议|数字中国建设峰会)/;
+/* 会议类标题
+   注意：官方栏目页的标题常写作“中共中央政治局召开会议 …”“省政府召开常务会议 …”，
+   “召开”插在机构名和会议名之间，所以这里统一写成 “X(?:召开)?Y会议”，否则会漏掉一整类通稿。 */
+const MEETING_TITLE = /(全会|政治局(?:召开)?会议|中央经济工作会议|中央农村工作会议|中央城市工作会议|中央纪委|国务院(?:召开)?常务会议|国务院(?:召开)?全体会议|国务院廉政工作会议|人民代表大会|政协.*会议|省委(?:召开)?常委会会议|省委全会|省政府(?:召开)?常务会议|省委经济工作会议|省委农村工作会议|数字中国建设峰会)/;
 /* 不是会议通稿 */
 const NOT_MEETING = /(解读|评论|社论|观察|综述|侧记|图解|问答|通知|名单|公示|招聘|招标|直播|专题|预告|将于|开幕在即|反响|发言摘编|专访|访谈|划定|聚焦|亮点|述评|理论学习中心组|学习会|座谈)/;
 /* 允许的域名（官方 / 权威转载） */
@@ -151,12 +153,21 @@ async function main() {
       const cand = `${urlDate.slice(0, 4)}-${String(bodyMD[1]).padStart(2, "0")}-${String(bodyMD[2]).padStart(2, "0")}`;
       if (Math.abs(Date.parse(cand) - Date.parse(urlDate)) > 45 * 86400000) date = cand;
     }
+    // 中国政府网的文章链接形如 /202506/content_7030021.htm，只有年月；页面里抓到的日期可能来自侧栏
+    // （曾把 2025-06-30 的通稿读成 2026-01-30），所以按“链接年月 + 正文里的 X月X日”重新拼一次。
+    const urlYM = /\/(20\d{2})(\d{2})\/content_/.exec(c.url);
+    if (bodyMD && !urlDate && urlYM && urlYM[2] === String(bodyMD[1]).padStart(2, "0")) {
+      date = `${urlYM[1]}-${urlYM[2]}-${String(bodyMD[2]).padStart(2, "0")}`;
+    }
     if (!date || date < MIN_DATE || date > todayISO()) continue;
 
     const dup = kn.items.some((k) => {
       if (k.level !== c.level) return false;
       const s = Math.max(sim(k.title, c.title), sim(k.shortTitle || "", c.title));
       const d = dayDiff(k.date, date);
+      // 转载稿的标题常被截成“中共中央政治局召开会议 中共中央总书记习近平主持会议”，
+      // 与已收录条目的主题部分对不上，相似度算不出来；政治局一天只开一场会，按日期直接判重。
+      if (d <= 1 && /政治局/.test(k.title) && /政治局/.test(c.title)) return true;
       if (s >= 0.92) return d <= 2;          // 几乎同名：只认同一场（不同月的例会同名，不能合并）
       return s >= 0.45 && d <= 150;          // 部分相似：防止“转载稿”换日期重复入库
     });

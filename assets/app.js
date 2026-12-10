@@ -784,12 +784,97 @@
   });
   $("#scrim").addEventListener("click", () => $("#app").classList.remove("drawer-open"));
 
-  $("#btn-theme").addEventListener("click", () => {
-    const cur = document.documentElement.dataset.theme;
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("mw.theme", next);
+  /* ── 外观：跟随系统 / 深色 / 白天 / 护眼 ── */
+  const THEME_KEY = "mw.themeMode";
+  const THEMES = [
+    { id: "system", name: "跟随系统", icon: "🖥" },
+    { id: "dark", name: "深色", icon: "🌙" },
+    { id: "light", name: "白天", icon: "☀" },
+    { id: "eye", name: "护眼", icon: "🌿" }
+  ];
+  const darkMedia = (window.matchMedia) ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  let themeMode = (() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved && THEMES.some(t => t.id === saved)) return saved;
+    const legacy = localStorage.getItem("mw.theme");   // 兼容旧版只有深/浅
+    if (legacy === "light" || legacy === "dark") return legacy;
+    return "system";
+  })();
+
+  function resolvedTheme() {
+    if (themeMode === "system") return (darkMedia && darkMedia.matches) ? "dark" : "light";
+    return themeMode;
+  }
+
+  function applyTheme() {
+    const t = resolvedTheme();
+    document.documentElement.dataset.theme = t;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "dark" ? "#0e0f12" : t === "eye" ? "#f2ebdc" : "#f7f8fa");
+    const btn = $("#btn-theme");
+    if (btn) {
+      const item = THEMES.find(x => x.id === themeMode) || THEMES[0];
+      const suffix = themeMode === "system" ? `（当前 ${t === "dark" ? "深色" : "白天"}）` : "";
+      btn.title = "外观：" + item.name + suffix;
+      btn.setAttribute("aria-label", btn.title);
+    }
+  }
+
+  function setThemeMode(id) {
+    themeMode = id;
+    localStorage.setItem(THEME_KEY, id);
+    localStorage.removeItem("mw.theme");
+    applyTheme();
+    closeThemeMenu();
+  }
+
+  function closeThemeMenu() {
+    const m = document.getElementById("themeMenu");
+    if (m) m.remove();
+  }
+
+  function openThemeMenu() {
+    closeThemeMenu();
+    const btn = $("#btn-theme");
+    const menu = document.createElement("div");
+    menu.id = "themeMenu";
+    menu.className = "theme-menu";
+    menu.innerHTML = THEMES.map(t => `<button data-theme-id="${t.id}" class="${t.id === themeMode ? "is-on" : ""}">
+        <span class="tm-ico">${t.icon}</span><span>${t.name}</span>
+        ${t.id === "system" ? `<em>${resolvedTheme() === "dark" ? "深色" : "白天"}</em>` : ""}
+      </button>`).join("");
+    menu.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-theme-id]");
+      if (b) { e.stopPropagation(); setThemeMode(b.dataset.themeId); }
+    });
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 20, top: window.innerHeight - 60 };
+    const h = menu.offsetHeight || 160;
+    const w = menu.offsetWidth || 176;
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+    menu.style.top = Math.max(8, r.top - h - 8) + "px";
+  }
+
+  $("#btn-theme").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (document.getElementById("themeMenu")) closeThemeMenu();
+    else openThemeMenu();
   });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#themeMenu") && !e.target.closest("#btn-theme")) closeThemeMenu();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeThemeMenu();
+  });
+
+  if (darkMedia) {
+    const onChange = () => { if (themeMode === "system") applyTheme(); };
+    if (darkMedia.addEventListener) darkMedia.addEventListener("change", onChange);
+    else if (darkMedia.addListener) darkMedia.addListener(onChange);
+  }
 
   function aboutHtml() {
     const total = MEETINGS.length;
@@ -1424,8 +1509,7 @@
   });
 
   /* ─────────── 启动 ─────────── */
-  const savedTheme = localStorage.getItem("mw.theme");
-  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  applyTheme();
 
   if (!MEETINGS.length) {
     $("#viewList").innerHTML = `<div class="empty"><h3>还没有数据</h3>
