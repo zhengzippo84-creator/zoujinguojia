@@ -1,6 +1,22 @@
 {
   "runs": [
     {
+      "at": "2026-12-21T04:33:02.405Z",
+      "found": 0,
+      "imported": 0,
+      "meetings": 73,
+      "fullText": 72,
+      "analyses": 37,
+      "pending": 9,
+      "links": {
+        "checked": 121,
+        "ok": 105,
+        "total": 121,
+        "checkedAt": "2026-12-21",
+        "dead": 16
+      }
+    },
+    {
       "at": "2026-12-20T04:00:17.785Z",
       "found": 0,
       "imported": 0,
